@@ -1,0 +1,7 @@
+{
+  "cadical": "/opt/cadical-3.0.1/bin/cadical",
+  "kissat": "/opt/kissat-4.0.4/bin/kissat",
+  "drat_trim": "/opt/drat-trim/bin/drat-trim",
+  "lrat_check": "/opt/drat-trim/bin/lrat-check",
+  "bitwuzla": "/opt/bitwuzla-0.11.0/bin/bitwuzla"
+}

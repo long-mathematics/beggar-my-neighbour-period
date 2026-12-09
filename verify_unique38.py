@@ -37,6 +37,12 @@ import prove_minimum as pm
 
 z3 = pm.z3
 ROOT = Path(__file__).resolve().parent
+BACKEND_OPTIONS = None
+
+
+def configure_backend(options):
+    global BACKEND_OPTIONS
+    BACKEND_OPTIONS = options
 EXPECTED = {
     2: 2, 3: 10, 4: 145, 5: 565, 6: 4234, 7: 7119, 8: 13140,
     9: 8530, 10: 5178, 11: 3340, 12: 1340, 13: 166, 14: 35,
@@ -172,6 +178,13 @@ def classify_batch(batch):
         case = case_from(line)
         solver, details = pm.gap_problem(case, ordinary_count=36, play_budget=38,
                                          return_details=True)
+        if BACKEND_OPTIONS:
+            from finite_sat import FiniteSolver
+            opts = BACKEND_OPTIONS
+            solver = FiniteSolver(solver, details,
+                Path(opts['artifact_dir']) / f'candidate_{index:06d}',
+                opts['backend'], opts['seconds'], opts['seed'], opts['executables'],
+                opts['proof_format'], lambda model: decode_and_verify(case, model, details))
         # These variables specify the entire initial rank state. Blocking only
         # ranks, only gaps, or only a derived play count would miss models.
         variables = details["gaps"] + details["orbit_ranks"]
@@ -296,7 +309,24 @@ def main():
     parser.add_argument("--crosscheck", action="store_true")
     parser.add_argument("--compiler", default=os.environ.get("CXX", "c++"))
     parser.add_argument("--json", type=Path, default=ROOT / "verification/play_period/classification.json")
+    import solver_backend
+    parser.add_argument('--backend', choices=('z3', *solver_backend.BACKENDS, 'bitwuzla-native'), default='z3')
+    parser.add_argument('--artifact-dir', type=Path, help='Fresh evidence directory for a certified backend')
+    parser.add_argument('--seconds', type=float, default=300)
+    solver_backend.add_arguments(parser)
     args = parser.parse_args()
+    options = None
+    if args.backend != 'z3':
+        if args.artifact_dir is None or args.seconds <= 0:
+            parser.error('Certified backends need --artifact-dir and a positive --seconds')
+        args.artifact_dir.mkdir(parents=True, exist_ok=False)
+        if args.json == ROOT / 'verification/play_period/classification.json':
+            args.json = args.artifact_dir / 'classification.json'
+        if args.json.exists():
+            parser.error('Choose a fresh --json path; historical classification reports are preserved')
+        options = dict(backend=args.backend, artifact_dir=str(args.artifact_dir.absolute()),
+                       seconds=args.seconds, seed=args.seed, proof_format=args.proof_format,
+                       executables=solver_backend.paths_from_args(args))
     require(args.workers >= 1, "Workers must be positive")
     started = time.perf_counter()
     lines, raw_hash, file_hash = read_archive(args.candidates)
@@ -305,7 +335,7 @@ def main():
     batches = [indexed[i:i + 100] for i in range(0, len(indexed), 100)]
     checked, satisfiable, last_progress = Counter(), [], 0
     solve_started = time.perf_counter()
-    with ProcessPoolExecutor(max_workers=args.workers) as pool:
+    with ProcessPoolExecutor(max_workers=args.workers, initializer=configure_backend, initargs=(options,)) as pool:
         for result in pool.map(classify_batch, batches):
             checked.update(result["counts"])
             satisfiable.extend(result["sat"])
@@ -339,6 +369,7 @@ def main():
         "input_uncompressed_sha256": raw_hash, "input_file_sha256": file_hash,
         "source_sha256": {name: digest((ROOT / name).read_bytes()) for name in sources},
         "z3": z3.get_version_string(), "workers": args.workers,
+        "backend": args.backend, "backend_configuration": options,
         "solver_seconds": round(time.perf_counter() - solve_started, 3),
         "elapsed_seconds": round(time.perf_counter() - started, 3),
         "verified_at_utc": datetime.now(timezone.utc).isoformat(),
