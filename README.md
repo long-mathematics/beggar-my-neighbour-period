@@ -366,3 +366,5 @@ organized by Chris Long.
 MIT. See [LICENSE](LICENSE).
 
 [November standalone SAT and SMT replay](SOLVER_INTEGRATION.md) documents the finite integer-to-bit-vector translation, model checks and independently certified backend controls. The archived integration inputs and proof traces are in the [Natural War November evidence release](https://github.com/long-mathematics/natural-war/releases/tag/november-2026) under `local_runs/standalone_integration_20261125/`. The default Z3 replay and historical results are retained.
+
+[November research source archives and their verification commands](archive/2026-11-originals/).
