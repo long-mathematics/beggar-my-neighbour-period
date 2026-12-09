@@ -20,3 +20,5 @@ After extraction, run `python run_audits.py` from `escape_routes_audit`.
 ## Unique shortest cycle and independent blocking certificate
 
 [Original ZIP](unique38_certificate.zip) · SHA-256 `43a65a3241dbcb86dc766c7161052054df9a4e50d74978fd22e731ad8e75e3b0`. The enclosed README specifies the hypotheses, dependencies and replay commands.
+
+[Precursor manuscripts and research code](../2026-11-precursors/).
