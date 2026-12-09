@@ -8,3 +8,15 @@ These original packages preserve the historical manuscripts and the exact versio
 
 After extraction, run `python run_audits.py` from `escape_routes_audit`.
 
+
+## Long periodic games manuscript and witness verifier
+
+[Original ZIP](long_cycles_manuscript_and_verifier.zip) · SHA-256 `f3a04825fffb125fd94507767a9047d1cd660cc04a5c55bcbdd4e0b42e2b6709`. The enclosed README specifies the hypotheses, dependencies and replay commands.
+
+## Minimum card-play proof and the two candidate generators
+
+[Original ZIP](minimum_play_certificate.zip) · SHA-256 `a94a3b32389b6e3df288d926d6b6f4c14b02fa6bd91c4f22727f2c216d855e61`. The enclosed README specifies the hypotheses, dependencies and replay commands.
+
+## Unique shortest cycle and independent blocking certificate
+
+[Original ZIP](unique38_certificate.zip) · SHA-256 `43a65a3241dbcb86dc766c7161052054df9a4e50d74978fd22e731ad8e75e3b0`. The enclosed README specifies the hypotheses, dependencies and replay commands.
